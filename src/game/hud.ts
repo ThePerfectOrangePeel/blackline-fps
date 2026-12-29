@@ -1,7 +1,7 @@
 // Event-driven HUD: vitals, ammo, score, streak meter, crosshair, hitmarkers, damage directions, minimap.
 
-import { MATCH_CFG, PLAYER_CFG, RAD, STREAK_CFG, TEAM_NAMES } from '../config';
-import { clamp, formatTime } from '../util';
+import { MATCH_CFG, PLAYER_CFG, STREAK_CFG, TEAM_NAMES } from '../config';
+import { RAD, clamp, formatTime } from '../util';
 import { WEAPONS, spreadFor } from '../sim/weapons';
 import { streakLabel } from '../sim/scoring';
 import type { KillEvent, Match } from './match';

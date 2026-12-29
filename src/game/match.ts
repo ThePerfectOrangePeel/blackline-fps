@@ -302,8 +302,12 @@ export class Match {
 
   // ---------------------------------------------------------------- simulation step
 
+  private endedNow(): boolean {
+    return this.match.phase === 'ended';
+  }
+
   step(dt: number): void {
-    if (this.match.phase === 'ended') {
+    if (this.endedNow()) {
       if (!this.endedEmitted) { this.endedEmitted = true; this.deps.hooks.onEnded(this.match.winner); }
       return;
     }
@@ -318,7 +322,7 @@ export class Match {
       this.lookOnlyPlayer();
       return;
     }
-    if (this.match.phase === 'ended') {
+    if (this.endedNow()) {
       if (!this.endedEmitted) { this.endedEmitted = true; this.deps.hooks.onEnded(this.match.winner); }
       return;
     }
@@ -337,7 +341,7 @@ export class Match {
     if (this.damageDirs.length > 0 && this.now - this.damageDirs[0].t > 1.7) {
       this.damageDirs = this.damageDirs.filter((d) => this.now - d.t <= 1.7);
     }
-    if (this.match.phase === 'ended' && !this.endedEmitted) {
+    if (this.endedNow() && !this.endedEmitted) {
       this.endedEmitted = true;
       this.deps.hooks.onEnded(this.match.winner);
     }

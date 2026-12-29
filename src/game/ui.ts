@@ -1,9 +1,9 @@
 // Screen manager + DOM for title, create-a-class, settings, controls, pause and result screens.
 
-import { FOV_CFG, SENS_CFG, TEAM_NAMES, type Difficulty, type Quality } from '../config';
+import { FOV_CFG, SENS_CFG, TEAM_NAMES, type Difficulty, type PerkId, type Quality } from '../config';
 import { formatTime } from '../util';
 import {
-  LOADOUT_CFG, PERKS, loadoutCost, loadoutEffects, validateLoadout, type Loadout, type PerkId,
+  LOADOUT_CFG, PERKS, loadoutCost, loadoutEffects, validateLoadout, type Loadout,
 } from '../sim/loadout';
 import { PRIMARY_IDS, WEAPONS, shotsToKill, ttkMs, type WeaponId } from '../sim/weapons';
 import type { TdmMatch } from '../sim/match';
