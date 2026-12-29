@@ -443,6 +443,7 @@ export class Game implements UiHost {
     this.input.exitPointerLock();
     this.hud.show(false);
     this.touch.setVisible(false);
+    this.viewmodel.root.visible = false;
     document.body.classList.remove('touch-mode');
     this.ui.refreshTitle();
     this.ui.show('title');

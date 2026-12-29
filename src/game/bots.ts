@@ -117,7 +117,10 @@ export function updateBot(actor: Actor, ctx: BotContext, dt: number): void {
   const curLayer: 0 | 1 = actor.y > 2.4 ? 1 : 0;
   if (b.lastLayer !== curLayer) {
     b.lastLayer = curLayer;
-    b.path = null; b.needsPath = true; b.nextRepathAt = 0;
+    // While traversing a ramp keep the active path; only reset when the ground under us really changed.
+    if (!inRampZone(actor.x, actor.z)) {
+      b.path = null; b.needsPath = true; b.nextRepathAt = 0;
+    }
   }
 
   // ---------------- Perception (throttled per bot) ----------------
@@ -332,7 +335,7 @@ export function updateBot(actor: Actor, ctx: BotContext, dt: number): void {
       b.needsPath = true;
       b.nextRepathAt = 0;
     }
-    if ((!b.path || b.needsPath) && now >= b.nextRepathAt && !inRampZone(actor.x, actor.z)) {
+    if ((!b.path || b.needsPath) && now >= b.nextRepathAt && (!inRampZone(actor.x, actor.z) || !b.path)) {
       const res = ctx.queueRepath(actor, goal);
       if (res === 'wait') {
         b.needsPath = true;

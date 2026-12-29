@@ -20,13 +20,19 @@ test.describe('touch landscape 844x390', () => {
       if (msg.type() === 'error') errors.push(msg.text());
     });
     page.on('pageerror', (err) => errors.push(String(err)));
+    await page.addInitScript(() => {
+      try {
+        const key = 'blackline.settings.v1';
+        if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ quality: 'low' }));
+      } catch { /* storage unavailable */ }
+    });
     await page.goto('/?debug=1&touch=1');
     await expect(page.locator('#app')).toHaveAttribute('data-boot', 'ok');
     await expect(page.locator('#screen-title')).toHaveClass(/active/);
     await page.screenshot({ path: 'artifacts/title-844x390.png' });
 
     await page.click('#btn-deploy');
-    await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 12000 }).toBe('playing');
+    await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 15000 }).toBe('playing');
     await expect(page.locator('#touch-ui')).not.toHaveClass(/hidden/);
     await expect(page.locator('#streak-panel')).toBeHidden();
 

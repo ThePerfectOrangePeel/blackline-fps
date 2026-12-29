@@ -895,12 +895,16 @@ export class Match {
     let best = spawns[0];
     let bestScore = -Infinity;
     for (const sp of spawns) {
-      let minD = 60;
+      let minEnemy = 45;
+      let minAlly = 12;
       for (const a of this.actors) {
-        if (!a.alive || a.team === team) continue;
-        minD = Math.min(minD, dist2(sp.x, sp.z, a.x, a.z));
+        if (!a.alive) continue;
+        const d = dist2(sp.x, sp.z, a.x, a.z);
+        if (a.team === team) minAlly = Math.min(minAlly, d);
+        else minEnemy = Math.min(minEnemy, d);
       }
-      const score = minD + this.rng.next() * 1.5;
+      // Favour points far from living enemies and clear of living teammates.
+      const score = Math.min(minEnemy, 40) + Math.min(minAlly, 7) * 0.7 + this.rng.next() * 1.5;
       if (score > bestScore) { bestScore = score; best = sp; }
     }
     const p = resolvePenetration(best.x, best.z, 0.38, MAP_AABBS);

@@ -37,6 +37,14 @@ async function boot(page: Page): Promise<string[]> {
     if (msg.type() === 'error') errors.push(msg.text());
   });
   page.on('pageerror', (err) => errors.push(String(err)));
+  // Headless Chromium renders through SwiftShader; start at Low quality so fixed-step
+  // simulation keeps real-time pace during gameplay assertions.
+  await page.addInitScript(() => {
+    try {
+      const key = 'blackline.settings.v1';
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify({ quality: 'low' }));
+    } catch { /* storage unavailable */ }
+  });
   await page.goto('/?debug=1');
   await expect(page.locator('#app')).toHaveAttribute('data-boot', 'ok');
   return errors;
@@ -122,7 +130,7 @@ test('menus: loadout budget, settings, rebinding and persistence', async ({ page
 test('deploy from the title, move, fire and reload', async ({ page }) => {
   const errors = await boot(page);
   await page.click('#btn-deploy');
-  await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 12000 }).toBe('playing');
+  await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 15000 }).toBe('playing');
   await page.waitForTimeout(160);
 
   const s0 = await getState(page);
@@ -142,8 +150,8 @@ test('deploy from the title, move, fire and reload', async ({ page }) => {
 
   // Reload
   await page.keyboard.press('KeyR');
-  await expect.poll(async () => (await getState(page)).player.reloading, { timeout: 2000 }).toBe(true);
-  await expect.poll(async () => (await getState(page)).player.mag, { timeout: 6000 }).toBe(30);
+  await expect.poll(async () => (await getState(page)).player.reloading, { timeout: 3000 }).toBe(true);
+  await expect.poll(async () => (await getState(page)).player.mag, { timeout: 10000 }).toBe(30);
   await page.screenshot({ path: 'artifacts/hud-1280x720.png' });
   expect(errors).toEqual([]);
 });
@@ -160,7 +168,7 @@ test('damage, death and 3 second redeploy', async ({ page }) => {
   await expect(page.locator('#respawn-overlay')).not.toHaveClass(/hidden/);
   await page.screenshot({ path: 'artifacts/death-1280x720.png' });
 
-  await expect.poll(async () => (await getState(page)).player.alive, { timeout: 6000 }).toBe(true);
+  await expect.poll(async () => (await getState(page)).player.alive, { timeout: 12000 }).toBe(true);
   const s = await getState(page);
   expect(s.player.hp).toBe(100);
   expect(Math.abs(s.player.z - 19.5)).toBeLessThan(8);
