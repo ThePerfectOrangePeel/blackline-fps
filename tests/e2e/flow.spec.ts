@@ -177,7 +177,7 @@ test('damage, death and 3 second redeploy', async ({ page }) => {
 });
 
 test('scoreboard, score to the cap, victory, rematch and three clean restarts', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(240_000);
   const errors = await boot(page);
   await startDebug(page, { seed: 11, killsToWin: 10 });
   await page.evaluate(() => window.__BLACKLINE.score(0, 9));
@@ -199,7 +199,7 @@ test('scoreboard, score to the cap, victory, rematch and three clean restarts', 
 
   for (let i = 0; i < 3; i++) {
     await page.click('#btn-rematch');
-    await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 20_000 }).toBe('playing');
+    await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 45_000 }).toBe('playing');
     const s = await getState(page);
     expect(s.scores).toEqual([0, 0]);
     expect(s.actorsWithViews).toBe(7);

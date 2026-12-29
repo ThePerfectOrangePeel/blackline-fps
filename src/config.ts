@@ -12,8 +12,10 @@ export const TEAM_COLORS_CSS: readonly [string, string] = ['#7fb4c9', '#e0663a']
 
 export const SIM_HZ = 60;
 export const SIM_DT = 1 / SIM_HZ;
-export const MAX_FRAME_DT = 0.1;
-export const MAX_STEPS_PER_FRAME = 6;
+// Accumulator clamp + catch-up budget: keeps the fixed-step sim close to real time down to ~5 fps
+// without letting a long stall snowball into a spiral of death.
+export const MAX_FRAME_DT = 0.2;
+export const MAX_STEPS_PER_FRAME = 12;
 
 export const MATCH_CFG = {
   killsToWin: 60,

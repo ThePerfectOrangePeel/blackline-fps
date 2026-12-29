@@ -124,6 +124,9 @@ export function updateBot(actor: Actor, ctx: BotContext, dt: number): void {
   }
 
   // ---------------- Perception (throttled per bot) ----------------
+  // Bots only commit to enemies inside their engagement envelope, so lanes and the catwalk
+  // get used instead of every bot duelling across the whole rig from spawn.
+  const engageRange = b.role === 'overwatch' ? 24 : 27;
   if (now >= b.nextPerceiveAt) {
     b.nextPerceiveAt = now + t.perceptionInterval * SIM_DT;
     let best: Actor | null = null;
@@ -133,7 +136,7 @@ export function updateBot(actor: Actor, ctx: BotContext, dt: number): void {
       const dx = e.x - actor.x;
       const dz = e.z - actor.z;
       const d = Math.hypot(dx, dz);
-      if (d > 78) continue;
+      if (d > engageRange) continue;
       const toYaw = Math.atan2(-dx, -dz);
       const ang = Math.abs(angleDelta(actor.yaw, toYaw));
       const muzzleFlash = now - e.lastFiredAt < 0.8 && ang < 2.3 && d < 38;
@@ -159,6 +162,13 @@ export function updateBot(actor: Actor, ctx: BotContext, dt: number): void {
       if (!cur || !cur.alive || !b.lastSeen || now - b.lastSeen.t > 0.95) {
         b.targetId = null;
         b.trackTime = 0;
+      }
+    }
+    // Shot by someone outside the envelope: remember where it came from and investigate.
+    if (!best && now - actor.lastAttackerAt < 1.0) {
+      const att = ctx.actors.find((a) => a.id === actor.lastAttackerId);
+      if (att && att.alive) {
+        b.heard = { x: att.x + rng.range(-1, 1), z: att.z + rng.range(-1, 1), t: now };
       }
     }
   }
