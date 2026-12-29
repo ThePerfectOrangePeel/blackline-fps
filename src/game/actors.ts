@@ -21,11 +21,11 @@ interface GunMats {
   lens: THREE.MeshStandardMaterial;
 }
 
-function makeGunMats(accent = 0x7d7a68): GunMats {
+function makeGunMats(accent = 0x8a8468): GunMats {
   return {
-    metal: new THREE.MeshStandardMaterial({ color: 0x272c31, roughness: 0.42, metalness: 0.78 }),
-    dark: new THREE.MeshStandardMaterial({ color: 0x14171a, roughness: 0.55, metalness: 0.6 }),
-    poly: new THREE.MeshStandardMaterial({ color: 0x2b3034, roughness: 0.82, metalness: 0.15 }),
+    metal: new THREE.MeshStandardMaterial({ color: 0x3a4249, roughness: 0.42, metalness: 0.72 }),
+    dark: new THREE.MeshStandardMaterial({ color: 0x1d2227, roughness: 0.55, metalness: 0.55 }),
+    poly: new THREE.MeshStandardMaterial({ color: 0x3a4147, roughness: 0.82, metalness: 0.15 }),
     accent: new THREE.MeshStandardMaterial({ color: accent, roughness: 0.7, metalness: 0.25 }),
     lens: new THREE.MeshStandardMaterial({ color: 0x1a1208, emissive: 0xff9a3c, emissiveIntensity: 1.1, roughness: 0.3 }),
   };
