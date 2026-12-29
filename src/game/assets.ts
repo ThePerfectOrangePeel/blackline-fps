@@ -99,7 +99,7 @@ function concreteCanvas(rng: Rng, base: [number, number, number], size = 256): H
 
 function plateCanvas(rng: Rng, size = 256): HTMLCanvasElement {
   const { c, g } = makeCanvas(size, size);
-  g.fillStyle = '#262c31';
+  g.fillStyle = '#39434b';
   g.fillRect(0, 0, size, size);
   addNoise(g, size, size, rng, 18);
   // panel seams
@@ -181,7 +181,7 @@ function ribsCanvas(rng: Rng, base: [number, number, number], size = 256): HTMLC
 
 function crateCanvas(rng: Rng, size = 256): HTMLCanvasElement {
   const { c, g } = makeCanvas(size, size);
-  g.fillStyle = '#454d45';
+  g.fillStyle = '#5c6357';
   g.fillRect(0, 0, size, size);
   addNoise(g, size, size, rng, 24);
   // frame
@@ -377,13 +377,13 @@ function skyCanvas(rng: Rng): HTMLCanvasElement {
   const h = 512;
   const { c, g } = makeCanvas(w, h);
   const grad = g.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, '#070a0e');
-  grad.addColorStop(0.32, '#131b23');
-  grad.addColorStop(0.52, '#2c3944');
-  grad.addColorStop(0.6, '#4a535b');
-  grad.addColorStop(0.66, '#2a3239');
-  grad.addColorStop(0.8, '#0d1216');
-  grad.addColorStop(1, '#060809');
+  grad.addColorStop(0, '#0c131b');
+  grad.addColorStop(0.3, '#1d2935');
+  grad.addColorStop(0.5, '#384957');
+  grad.addColorStop(0.6, '#5f6b75');
+  grad.addColorStop(0.66, '#3b4650');
+  grad.addColorStop(0.8, '#1a222a');
+  grad.addColorStop(1, '#0b1014');
   g.fillStyle = grad;
   g.fillRect(0, 0, w, h);
   // storm cloud bands
@@ -456,17 +456,17 @@ export function buildSharedTextures(aniso: number): SharedTextures {
   hzTex.wrapS = THREE.RepeatWrapping;
   hzTex.wrapT = THREE.ClampToEdgeWrapping;
   return {
-    concrete: toTex(concreteCanvas(rng, [66, 72, 78]), { aniso }),
-    concreteDark: toTex(concreteCanvas(rng, [44, 50, 56]), { aniso }),
+    concrete: toTex(concreteCanvas(rng, [98, 106, 114]), { aniso }),
+    concreteDark: toTex(concreteCanvas(rng, [74, 82, 90]), { aniso }),
     plate: toTex(plateCanvas(rng), { aniso }),
-    ribs: toTex(ribsCanvas(rng, [64, 82, 92]), { aniso }),
-    ribsDark: toTex(ribsCanvas(rng, [50, 60, 68]), { aniso }),
-    ribsRust: toTex(ribsCanvas(rng, [104, 62, 40]), { aniso }),
+    ribs: toTex(ribsCanvas(rng, [90, 112, 124]), { aniso }),
+    ribsDark: toTex(ribsCanvas(rng, [72, 86, 96]), { aniso }),
+    ribsRust: toTex(ribsCanvas(rng, [134, 82, 56]), { aniso }),
     crate: toTex(crateCanvas(rng), { aniso }),
     hazard: hzTex,
-    metal: toTex(metalCanvas(rng, [68, 80, 88]), { aniso }),
-    metalDark: toTex(metalCanvas(rng, [38, 45, 51]), { aniso }),
-    tank: toTex(metalCanvas(rng, [104, 108, 104]), { aniso }),
+    metal: toTex(metalCanvas(rng, [96, 110, 120]), { aniso }),
+    metalDark: toTex(metalCanvas(rng, [64, 74, 82]), { aniso }),
+    tank: toTex(metalCanvas(rng, [140, 144, 138]), { aniso }),
     wetRough: toTex(wetRoughCanvas(rng), { srgb: false, aniso }),
     grimeRough: toTex(grimeRoughCanvas(rng), { srgb: false, aniso }),
     normal: toTex(normalCanvas, { srgb: false, aniso }),

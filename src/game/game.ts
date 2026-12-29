@@ -140,7 +140,7 @@ export class Game implements UiHost {
     renderer.domElement.setAttribute('aria-label', 'BLACKLINE game view');
     stage.appendChild(renderer.domElement);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
+    renderer.toneMappingExposure = 1.28;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -537,8 +537,8 @@ export class Game implements UiHost {
       }
     }
 
-    if (this.ending) {
-      // Let the final moments play out, then show the result screen.
+    if (this.ending && this.state === 'playing') {
+      // Let the final moments play out, then show the result screen (only once).
       this.accumulator += dtReal;
       let steps = 0;
       while (this.accumulator >= SIM_DT && steps < MAX_STEPS_PER_FRAME) {
@@ -628,9 +628,14 @@ export class Game implements UiHost {
 
   /** Debug/test helper: synchronously advance the simulation by `seconds` of game time. */
   debugTick(seconds: number): Record<string, unknown> {
-    if (!this.match) return this.getState();
-    const steps = Math.max(1, Math.min(60 * 240, Math.floor(seconds * 60)));
     const t0 = performance.now();
+    if (!this.match) {
+      // Menu: still render one frame so a canvas read-back captures the orbit camera.
+      this.update(1 / 60, t0 + seconds * 1000);
+      this.render(1 / 60, t0 + seconds * 1000);
+      return this.getState();
+    }
+    const steps = Math.max(1, Math.min(60 * 240, Math.floor(seconds * 60)));
     for (let i = 0; i < steps; i++) {
       this.update(SIM_DT, t0 + i * 16.6);
       if (this.state !== 'playing') break;

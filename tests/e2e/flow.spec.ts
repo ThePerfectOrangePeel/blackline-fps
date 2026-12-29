@@ -204,6 +204,11 @@ test('scoreboard, score to the cap, victory, rematch and three clean restarts', 
     expect(s.scores).toEqual([0, 0]);
     expect(s.actorsWithViews).toBe(7);
     expect(s.player.alive).toBe(true);
+    if (i < 2) {
+      // Finish the fresh match at the cap so the next iteration can rematch again.
+      await page.evaluate(() => { window.__BLACKLINE.score(0, 60); });
+      await expect(page.locator('#screen-result')).toHaveClass(/active/, { timeout: 45_000 });
+    }
   }
   expect(errors).toEqual([]);
 });
@@ -238,9 +243,10 @@ test('bots navigate both layers and put points on the board', async ({ page }) =
     const s = await getState(page);
     if (s.bots.some((b) => b.layer === 1)) sawCatwalk = true;
     if (s.bots.some((b) => b.state === 'engage' || b.state === 'chase')) sawEngage = true;
-    if (s.scores[0] + s.scores[1] >= 2) { scored = true; break; }
-    if (sawCatwalk && sawEngage && s.simTime - startSim > 75) break; // gave it 75 simulated seconds
-    await page.waitForTimeout(400);
+    if (s.scores[0] + s.scores[1] >= 2) scored = true;
+    if (sawCatwalk && sawEngage && scored) break;
+    if (s.simTime - startSim > 85) break; // gave it 85 simulated seconds
+    await page.waitForTimeout(350);
   }
   const final = await getState(page);
   expect(sawCatwalk, 'a bot should reach the catwalk (layer 1)').toBe(true);

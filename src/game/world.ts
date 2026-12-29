@@ -20,36 +20,36 @@ export function buildMapMaterials(tex: SharedTextures): Record<MatTag, THREE.Mes
   const mat = (tag: MatTag): THREE.MeshStandardMaterial => {
     switch (tag) {
       case 'wall':
-        return std({ map: tex.concreteDark, color: 0x9aa2aa, roughnessMap: tex.grimeRough, roughness: 0.92, metalness: 0.05, normalMap: tex.normal, normalScale: n(0.5) });
+        return std({ map: tex.concreteDark, color: 0xd2dae0, roughnessMap: tex.grimeRough, roughness: 0.92, metalness: 0.05, normalMap: tex.normal, normalScale: n(0.5) });
       case 'concrete':
       case 'roof':
-        return std({ map: tex.concrete, color: 0xb6bec6, roughnessMap: tex.grimeRough, roughness: 0.9, metalness: 0.05, normalMap: tex.normal, normalScale: n(0.6) });
+        return std({ map: tex.concrete, color: 0xe2e7eb, roughnessMap: tex.grimeRough, roughness: 0.9, metalness: 0.05, normalMap: tex.normal, normalScale: n(0.6) });
       case 'lintel':
-        return std({ map: tex.concreteDark, color: 0xb0b6bc, roughnessMap: tex.grimeRough, roughness: 0.9, metalness: 0.08, normalMap: tex.normal, normalScale: n(0.5) });
+        return std({ map: tex.concreteDark, color: 0xd8dee2, roughnessMap: tex.grimeRough, roughness: 0.9, metalness: 0.08, normalMap: tex.normal, normalScale: n(0.5) });
       case 'container':
-        return std({ map: tex.ribs, color: 0xd4dce2, roughnessMap: tex.grimeRough, roughness: 0.68, metalness: 0.42, normalMap: tex.normal, normalScale: n(0.8) });
+        return std({ map: tex.ribs, color: 0xf2f5f7, roughnessMap: tex.grimeRough, roughness: 0.66, metalness: 0.4, normalMap: tex.normal, normalScale: n(0.8) });
       case 'containerDark':
-        return std({ map: tex.ribsDark, color: 0xd8dee2, roughnessMap: tex.grimeRough, roughness: 0.68, metalness: 0.42, normalMap: tex.normal, normalScale: n(0.8) });
+        return std({ map: tex.ribsDark, color: 0xf0f3f5, roughnessMap: tex.grimeRough, roughness: 0.66, metalness: 0.4, normalMap: tex.normal, normalScale: n(0.8) });
       case 'containerRust':
-        return std({ map: tex.ribsRust, color: 0xe0d6ce, roughnessMap: tex.grimeRough, roughness: 0.78, metalness: 0.3, normalMap: tex.normal, normalScale: n(0.8) });
+        return std({ map: tex.ribsRust, color: 0xf0e6dc, roughnessMap: tex.grimeRough, roughness: 0.78, metalness: 0.28, normalMap: tex.normal, normalScale: n(0.8) });
       case 'crate':
-        return std({ map: tex.crate, color: 0xd6d8ce, roughnessMap: tex.grimeRough, roughness: 0.82, metalness: 0.12, normalMap: tex.normal, normalScale: n(0.7) });
+        return std({ map: tex.crate, color: 0xf0f1e8, roughnessMap: tex.grimeRough, roughness: 0.82, metalness: 0.12, normalMap: tex.normal, normalScale: n(0.7) });
       case 'barrier':
       case 'catbarrier':
-        return std({ map: tex.concreteDark, color: 0xc2c6c4, roughnessMap: tex.grimeRough, roughness: 0.86, metalness: 0.08, normalMap: tex.normal, normalScale: n(0.7) });
+        return std({ map: tex.concreteDark, color: 0xe6e9e7, roughnessMap: tex.grimeRough, roughness: 0.86, metalness: 0.08, normalMap: tex.normal, normalScale: n(0.7) });
       case 'pump':
-        return std({ map: tex.metal, color: 0xbac4cc, roughnessMap: tex.grimeRough, roughness: 0.55, metalness: 0.6, normalMap: tex.normal, normalScale: n(0.4) });
+        return std({ map: tex.metal, color: 0xe0e8ee, roughnessMap: tex.grimeRough, roughness: 0.55, metalness: 0.55, normalMap: tex.normal, normalScale: n(0.4) });
       case 'console':
       case 'rack':
-        return std({ map: tex.metalDark, color: 0xb8c0c6, roughness: 0.5, metalness: 0.55, normalMap: tex.normal, normalScale: n(0.3) });
+        return std({ map: tex.metalDark, color: 0xd8dfe4, roughness: 0.5, metalness: 0.5, normalMap: tex.normal, normalScale: n(0.3) });
       case 'table':
-        return std({ map: tex.metalDark, color: 0x9aa4ac, roughness: 0.42, metalness: 0.65, normalMap: tex.normal, normalScale: n(0.3) });
+        return std({ map: tex.metalDark, color: 0xc4cdd4, roughness: 0.42, metalness: 0.6, normalMap: tex.normal, normalScale: n(0.3) });
       case 'leg':
-        return std({ map: tex.metalDark, color: 0x9aa2a8, roughness: 0.58, metalness: 0.65 });
+        return std({ map: tex.metalDark, color: 0xbfc7cd, roughness: 0.58, metalness: 0.6 });
       case 'deck':
-        return std({ map: tex.plate, color: 0xb8c0c6, roughnessMap: tex.wetRough, roughness: 0.62, metalness: 0.5, normalMap: tex.normal, normalScale: n(0.5) });
+        return std({ map: tex.plate, color: 0xd9e0e5, roughnessMap: tex.wetRough, roughness: 0.6, metalness: 0.45, normalMap: tex.normal, normalScale: n(0.5) });
       case 'tank':
-        return std({ map: tex.tank, color: 0xc8ccc8, roughnessMap: tex.grimeRough, roughness: 0.6, metalness: 0.45, normalMap: tex.normal, normalScale: n(0.5) });
+        return std({ map: tex.tank, color: 0xe2e6e2, roughnessMap: tex.grimeRough, roughness: 0.6, metalness: 0.4, normalMap: tex.normal, normalScale: n(0.5) });
       default:
         return std({ color: 0x555c62, roughness: 0.9 });
     }
@@ -74,7 +74,7 @@ export class World {
   readonly rain: THREE.LineSegments;
   private rainPos: Float32Array;
   private rainCount = 0;
-  private sunBase = 2.1;
+  private sunBase = 2.9;
   private lightningWait = 9;
   private lightningT = 0;
   private skyFlash = 0;
@@ -87,8 +87,8 @@ export class World {
     this.mats = buildMapMaterials(this.tex);
     this.nav = buildNav(MAP_BOXES);
     const scene = this.scene;
-    scene.fog = new THREE.FogExp2(0x121920, 0.0135);
-    scene.background = new THREE.Color(0x0a0e12);
+    scene.fog = new THREE.FogExp2(0x1b2530, 0.0105);
+    scene.background = new THREE.Color(0x0d1319);
 
     // Sky dome
     const skyGeo = new THREE.SphereGeometry(380, 32, 20);
@@ -98,9 +98,9 @@ export class World {
     scene.add(this.sky);
 
     // Lights
-    this.hemi = new THREE.HemisphereLight(0x6d8094, 0x10141a, 0.9);
+    this.hemi = new THREE.HemisphereLight(0x8fa3b8, 0x1d242c, 1.4);
     scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xc4d2e2, this.sunBase);
+    this.sun = new THREE.DirectionalLight(0xcfdbe8, this.sunBase);
     this.sun.position.set(-26, 36, 20);
     this.sun.target.position.set(0, 0, 0);
     this.sun.castShadow = true;
@@ -135,8 +135,8 @@ export class World {
     const floor = new THREE.Mesh(
       new THREE.PlaneGeometry(MAP_CFG.sizeX, MAP_CFG.sizeZ),
       new THREE.MeshStandardMaterial({
-        map: floorMap, roughnessMap: floorRough, roughness: 0.6, metalness: 0.5,
-        normalMap: floorNormal, normalScale: new THREE.Vector2(0.45, 0.45), color: 0xb0b8c0,
+        map: floorMap, roughnessMap: floorRough, roughness: 0.58, metalness: 0.45,
+        normalMap: floorNormal, normalScale: new THREE.Vector2(0.45, 0.45), color: 0xd6dde2,
       }),
     );
     floor.rotation.x = -Math.PI / 2;
@@ -461,7 +461,7 @@ export class World {
       this.skyFlash = flash;
     }
     this.sun.intensity = this.sunBase + flash * 2.4;
-    this.hemi.intensity = 0.9 + flash * 0.8;
+    this.hemi.intensity = 1.4 + flash * 0.8;
     const skyMat = this.sky.material as THREE.MeshBasicMaterial;
     skyMat.color.setScalar(1 + this.skyFlash * 0.9);
   }

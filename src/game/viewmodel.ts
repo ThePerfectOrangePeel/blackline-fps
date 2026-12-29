@@ -60,44 +60,46 @@ export class ViewModel {
     group.add(weapon.group);
     const sleeve = new THREE.MeshStandardMaterial({ color: 0x27303a, roughness: 0.92, metalness: 0.04 });
     const glove = new THREE.MeshStandardMaterial({ color: 0x14181c, roughness: 0.8, metalness: 0.1 });
-    const band = new THREE.MeshStandardMaterial({ color: 0x6fa7bd, roughness: 0.7, metalness: 0.2 });
+    const band = new THREE.MeshStandardMaterial({ color: 0x47697a, roughness: 0.75, metalness: 0.15 });
     const B = (w: number, h: number, d: number) => new THREE.BoxGeometry(w, h, d);
     const gripZ = id === 'pistol' ? 0.045 : 0.055;
     const supportZ = id === 'ar' ? -0.33 : id === 'smg' ? -0.21 : 0.02;
     const supportY = id === 'pistol' ? -0.02 : 0.0;
+    const armY = id === 'pistol' ? -0.11 : -0.1;
 
-    // Right arm (from lower-right toward the grip)
-    const rArm = new THREE.Mesh(B(0.082, 0.082, 0.4), sleeve);
-    rArm.position.set(0.075 + (id === 'pistol' ? 0.01 : 0), -0.115, 0.17);
-    rArm.rotation.set(-0.42, 0.12, 0.22);
+    // Right arm: a short forearm coming in from the lower-right corner to the grip.
+    // Kept short so it never crosses the camera near plane.
+    const rArm = new THREE.Mesh(B(0.075, 0.075, 0.22), sleeve);
+    rArm.position.set(0.118, -0.152, 0.085);
+    rArm.rotation.set(-0.5, 0.14, 0.28);
     group.add(rArm);
-    const rCuff = new THREE.Mesh(B(0.09, 0.09, 0.05), band);
-    rCuff.position.set(0.04, -0.075, 0.055);
-    rCuff.rotation.set(-0.42, 0.12, 0.22);
+    const rCuff = new THREE.Mesh(B(0.083, 0.083, 0.045), band);
+    rCuff.position.set(0.064, -0.101, 0.042);
+    rCuff.rotation.set(-0.5, 0.14, 0.28);
     group.add(rCuff);
-    const rHand = new THREE.Mesh(B(0.078, 0.088, 0.1), glove);
-    rHand.position.set(0.005, -0.062, gripZ + 0.01);
+    const rHand = new THREE.Mesh(B(0.076, 0.086, 0.098), glove);
+    rHand.position.set(0.004, -0.06, gripZ + 0.006);
     rHand.rotation.x = 0.2;
     group.add(rHand);
 
-    // Left arm (support hand)
-    const lArm = new THREE.Mesh(B(0.075, 0.075, 0.46), sleeve);
-    lArm.position.set(-0.13, -0.09 - (id === 'pistol' ? -0.01 : 0), supportZ + 0.2);
-    lArm.rotation.set(0.34, 0.5, -0.28);
+    // Left arm: support hand on the handguard (or supporting the pistol grip).
+    const lArm = new THREE.Mesh(B(0.07, 0.07, 0.3), sleeve);
+    lArm.position.set(-0.115, armY, supportZ + 0.22);
+    lArm.rotation.set(0.42, 0.46, -0.26);
     group.add(lArm);
-    const lCuff = new THREE.Mesh(B(0.083, 0.083, 0.05), band);
-    lCuff.position.set(-0.068, -0.055, supportZ + 0.075);
-    lCuff.rotation.set(0.34, 0.5, -0.28);
+    const lCuff = new THREE.Mesh(B(0.077, 0.077, 0.042), band);
+    lCuff.position.set(-0.062, -0.072, supportZ + 0.105);
+    lCuff.rotation.set(0.42, 0.46, -0.26);
     group.add(lCuff);
-    const lHand = new THREE.Mesh(B(0.078, 0.07, 0.1), glove);
-    lHand.position.set(id === 'pistol' ? -0.02 : -0.005, -0.04 + supportY, supportZ);
-    lHand.rotation.set(0.3, 0.25, -0.35);
+    const lHand = new THREE.Mesh(B(0.076, 0.068, 0.095), glove);
+    lHand.position.set(id === 'pistol' ? -0.02 : -0.004, supportY - 0.045, supportZ);
+    lHand.rotation.set(0.34, 0.3, -0.32);
     group.add(lHand);
 
     group.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.frustumCulled = false; } });
 
-    const hip = id === 'pistol' ? new THREE.Vector3(0.145, -0.13, -0.3) : new THREE.Vector3(0.155, -0.15, -0.33);
-    const ads = new THREE.Vector3(-weapon.sight.x, -weapon.sight.y, -0.2 - weapon.sight.z);
+    const hip = id === 'pistol' ? new THREE.Vector3(0.165, -0.185, -0.4) : new THREE.Vector3(0.185, -0.2, -0.45);
+    const ads = new THREE.Vector3(-weapon.sight.x, -weapon.sight.y, -0.21 - weapon.sight.z);
     return { group, weapon, lArm, lHand, rArm, rHand, hip, ads, sightZ: weapon.sight.z, supportY };
   }
 
@@ -205,9 +207,10 @@ export class ViewModel {
       }
     }
     if (mag) mag.position.y = (this.current === 'ar' ? -0.03 : -0.028) - magDrop * 0.2;
-    h.lArm.position.y = -0.09 - handDown * 0.22 - (this.current === 'pistol' ? -0.01 : 0);
-    h.lHand.position.y = (-0.04 + h.supportY) - handDown * 0.24;
-    h.lArm.position.z = (this.current === 'ar' ? -0.13 : this.current === 'smg' ? -0.01 : 0.22) - handDown * 0.08;
+    const armY = this.current === 'pistol' ? -0.11 : -0.1;
+    h.lArm.position.y = armY - handDown * 0.22;
+    h.lHand.position.y = (-0.045 + h.supportY) - handDown * 0.24;
+    h.lArm.position.z = (this.current === 'ar' ? -0.11 : this.current === 'smg' ? 0.01 : 0.24) - handDown * 0.08;
     h.lHand.position.z = (this.current === 'ar' ? -0.33 : this.current === 'smg' ? -0.21 : 0.02) - handDown * 0.1;
 
     h.group.position.copy(pos);

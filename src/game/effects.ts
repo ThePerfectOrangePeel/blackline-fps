@@ -262,8 +262,8 @@ export class Effects {
     slot.life = 0.065;
     const m = slot.mesh;
     m.visible = true;
-    const start = Math.min(len, 3.5);
-    const segLen = Math.min(len - start, 26);
+    const start = Math.min(len, 2.6);
+    const segLen = Math.min(len - start, 14);
     m.position.set(ox + dx * (start + segLen / 2), oy + dy * (start + segLen / 2), oz + dz * (start + segLen / 2));
     m.quaternion.setFromUnitVectors(UP, new THREE.Vector3(dx, dy, dz));
     m.scale.set(1, Math.max(0.1, segLen), 1);
