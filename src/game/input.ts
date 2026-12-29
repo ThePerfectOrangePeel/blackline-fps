@@ -105,8 +105,9 @@ export class Input {
     if (typing) return;
     if (['Tab', 'Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code) && this.enabled) e.preventDefault();
     if (e.code === 'Escape') {
-      // Escape both exits pointer lock (browser handled) and requests pause; debounce handled by Game state.
-      if (!this.pointerLocked) this.pressed.add('pause');
+      // Escape requests pause in every mode; if the browser also releases Pointer Lock,
+      // the lock-change handler pauses too (Game.pause is idempotent).
+      this.pressed.add('pause');
       return;
     }
     this.keys.add(e.code);

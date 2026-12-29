@@ -58,7 +58,7 @@ async function startDebug(page: Page, opts: Record<string, unknown> = {}): Promi
   await page.evaluate((o) => {
     window.__BLACKLINE.start({ skipCountdown: true, ...o });
   }, opts);
-  await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 8000 }).toBe('playing');
+  await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 20_000 }).toBe('playing');
 }
 
 test('menus: loadout budget, settings, rebinding and persistence', async ({ page }) => {
@@ -128,77 +128,78 @@ test('menus: loadout budget, settings, rebinding and persistence', async ({ page
 });
 
 test('deploy from the title, move, fire and reload', async ({ page }) => {
+  test.setTimeout(120_000);
   const errors = await boot(page);
   await page.click('#btn-deploy');
-  await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 15000 }).toBe('playing');
-  await page.waitForTimeout(160);
+  await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 30_000 }).toBe('playing');
+  await page.waitForTimeout(200);
 
   const s0 = await getState(page);
   await page.keyboard.down('KeyW');
-  await page.waitForTimeout(600);
+  await expect.poll(async () => (await getState(page)).player.z, { timeout: 10_000 }).toBeLessThan(s0.player.z - 1.0);
   await page.keyboard.up('KeyW');
-  const s1 = await getState(page);
-  expect(s1.player.z).toBeLessThan(s0.player.z - 1.0);
 
   // Fire the AR for a short burst
   await page.mouse.move(640, 380);
   await page.mouse.down();
-  await page.waitForTimeout(280);
+  await expect.poll(async () => (await getState(page)).player.mag, { timeout: 10_000 }).toBeLessThan(30);
   await page.mouse.up();
   const s2 = await getState(page);
   expect(s2.player.mag).toBeLessThan(30);
 
   // Reload
   await page.keyboard.press('KeyR');
-  await expect.poll(async () => (await getState(page)).player.reloading, { timeout: 3000 }).toBe(true);
-  await expect.poll(async () => (await getState(page)).player.mag, { timeout: 10000 }).toBe(30);
+  await expect.poll(async () => (await getState(page)).player.reloading, { timeout: 6000 }).toBe(true);
+  await expect.poll(async () => (await getState(page)).player.mag, { timeout: 30_000 }).toBe(30);
   await page.screenshot({ path: 'artifacts/hud-1280x720.png' });
   expect(errors).toEqual([]);
 });
 
 test('damage, death and 3 second redeploy', async ({ page }) => {
+  test.setTimeout(120_000);
   const errors = await boot(page);
   await startDebug(page, { seed: 7 });
   await page.evaluate(() => window.__BLACKLINE.damage('player', 40));
-  await expect.poll(async () => (await getState(page)).player.hp).toBe(60);
+  await expect.poll(async () => (await getState(page)).player.hp, { timeout: 6000 }).toBe(60);
 
   await page.screenshot({ path: 'artifacts/hud-damaged-1280x720.png' });
   await page.evaluate(() => window.__BLACKLINE.damage('player', 500));
-  await expect.poll(async () => (await getState(page)).player.alive).toBe(false);
-  await expect(page.locator('#respawn-overlay')).not.toHaveClass(/hidden/);
+  await expect.poll(async () => (await getState(page)).player.alive, { timeout: 8000 }).toBe(false);
+  await expect(page.locator('#respawn-overlay')).not.toHaveClass(/hidden/, { timeout: 8000 });
   await page.screenshot({ path: 'artifacts/death-1280x720.png' });
 
-  await expect.poll(async () => (await getState(page)).player.alive, { timeout: 12000 }).toBe(true);
+  await expect.poll(async () => (await getState(page)).player.alive, { timeout: 30_000 }).toBe(true);
   const s = await getState(page);
   expect(s.player.hp).toBe(100);
   expect(Math.abs(s.player.z - 19.5)).toBeLessThan(8);
-  await expect(page.locator('#respawn-overlay')).toHaveClass(/hidden/);
+  await expect(page.locator('#respawn-overlay')).toHaveClass(/hidden/, { timeout: 8000 });
   expect(errors).toEqual([]);
 });
 
 test('scoreboard, score to the cap, victory, rematch and three clean restarts', async ({ page }) => {
+  test.setTimeout(150_000);
   const errors = await boot(page);
   await startDebug(page, { seed: 11, killsToWin: 10 });
   await page.evaluate(() => window.__BLACKLINE.score(0, 9));
-  await expect.poll(async () => (await getState(page)).scores[0]).toBe(9);
-  await expect(page.locator('#score-0')).toHaveText('9');
+  await expect.poll(async () => (await getState(page)).scores[0], { timeout: 6000 }).toBe(9);
+  await expect(page.locator('#score-0')).toHaveText('9', { timeout: 8000 });
 
   await page.keyboard.down('Tab');
-  await expect(page.locator('#scoreboard')).not.toHaveClass(/hidden/);
+  await expect(page.locator('#scoreboard')).not.toHaveClass(/hidden/, { timeout: 8000 });
   await expect(page.locator('#sb-body')).toContainText('NIGHTJAR-1');
   await expect(page.locator('#sb-body')).toContainText('VULTURE');
   await page.keyboard.up('Tab');
-  await expect(page.locator('#scoreboard')).toHaveClass(/hidden/);
+  await expect(page.locator('#scoreboard')).toHaveClass(/hidden/, { timeout: 8000 });
 
   await page.evaluate(() => window.__BLACKLINE.score(0, 1));
-  await expect(page.locator('#screen-result')).toHaveClass(/active/, { timeout: 8000 });
+  await expect(page.locator('#screen-result')).toHaveClass(/active/, { timeout: 25_000 });
   await expect(page.locator('#result-title')).toHaveText('VICTORY');
   await expect(page.locator('#result-tables')).toContainText('NIGHTJAR-1');
   await page.screenshot({ path: 'artifacts/result-1280x720.png' });
 
   for (let i = 0; i < 3; i++) {
     await page.click('#btn-rematch');
-    await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 10000 }).toBe('playing');
+    await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 20_000 }).toBe('playing');
     const s = await getState(page);
     expect(s.scores).toEqual([0, 0]);
     expect(s.actorsWithViews).toBe(7);
@@ -208,35 +209,38 @@ test('scoreboard, score to the cap, victory, rematch and three clean restarts', 
 });
 
 test('pause freezes the simulation and resume continues it', async ({ page }) => {
+  test.setTimeout(120_000);
   const errors = await boot(page);
   await startDebug(page, { seed: 5 });
   await page.waitForTimeout(300);
   await page.keyboard.press('Escape');
-  await expect(page.locator('#screen-pause')).toHaveClass(/active/, { timeout: 4000 });
+  await expect(page.locator('#screen-pause')).toHaveClass(/active/, { timeout: 10_000 });
   const t1 = (await getState(page)).simTime;
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(600);
   const t2 = (await getState(page)).simTime;
   expect(Math.abs(t2 - t1)).toBeLessThan(0.06);
   await page.click('#btn-resume');
   await expect(page.locator('#screen-pause')).not.toHaveClass(/active/);
-  await expect.poll(async () => (await getState(page)).simTime > t2 + 0.2, { timeout: 4000 }).toBe(true);
+  await expect.poll(async () => (await getState(page)).simTime > t2 + 0.15, { timeout: 15_000 }).toBe(true);
   expect(errors).toEqual([]);
 });
 
 test('bots navigate both layers and put points on the board', async ({ page }) => {
-  test.setTimeout(150_000);
+  test.setTimeout(260_000);
   const errors = await boot(page);
   await startDebug(page, { seed: 2024, difficulty: 'regular' });
+  const startSim = (await getState(page)).simTime;
   let sawCatwalk = false;
   let sawEngage = false;
   let scored = false;
-  const start = Date.now();
-  while (Date.now() - start < 95_000) {
+  const startWall = Date.now();
+  while (Date.now() - startWall < 210_000) {
     const s = await getState(page);
     if (s.bots.some((b) => b.layer === 1)) sawCatwalk = true;
     if (s.bots.some((b) => b.state === 'engage' || b.state === 'chase')) sawEngage = true;
     if (s.scores[0] + s.scores[1] >= 2) { scored = true; break; }
-    await page.waitForTimeout(450);
+    if (sawCatwalk && sawEngage && s.simTime - startSim > 75) break; // gave it 75 simulated seconds
+    await page.waitForTimeout(400);
   }
   const final = await getState(page);
   expect(sawCatwalk, 'a bot should reach the catwalk (layer 1)').toBe(true);

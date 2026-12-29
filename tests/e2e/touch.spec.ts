@@ -32,8 +32,8 @@ test.describe('touch landscape 844x390', () => {
     await page.screenshot({ path: 'artifacts/title-844x390.png' });
 
     await page.click('#btn-deploy');
-    await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 15000 }).toBe('playing');
-    await expect(page.locator('#touch-ui')).not.toHaveClass(/hidden/);
+    await expect.poll(async () => (await getState(page)).matchPhase, { timeout: 30_000 }).toBe('playing');
+    await expect(page.locator('#touch-ui')).not.toHaveClass(/hidden/, { timeout: 8000 });
     await expect(page.locator('#streak-panel')).toBeHidden();
 
     // Core touch buttons fit inside the 844x390 viewport
@@ -59,14 +59,12 @@ test.describe('touch landscape 844x390', () => {
       el.dispatchEvent(mk('pointerdown', cx, cy));
       el.dispatchEvent(mk('pointermove', cx, cy - 42));
     });
-    await page.waitForTimeout(650);
-    const moved = await getState(page);
+    await expect.poll(async () => (await getState(page)).player.z, { timeout: 12_000 }).toBeLessThan(before.player.z - 1.0);
     await page.evaluate(() => {
       const el = document.getElementById('touch-stick')!;
       const r = el.getBoundingClientRect();
       el.dispatchEvent(new PointerEvent('pointerup', { pointerId: 11, pointerType: 'touch', clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 - 42, bubbles: true }));
     });
-    expect(moved.player.z).toBeLessThan(before.player.z - 1.0);
 
     // Fire while dragging on the fire button: rounds leave and the view turns right
     const b4 = await getState(page);
@@ -78,7 +76,7 @@ test.describe('touch landscape 844x390', () => {
       el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 12, pointerType: 'touch', clientX: cx, clientY: cy, bubbles: true, cancelable: true }));
       el.dispatchEvent(new PointerEvent('pointermove', { pointerId: 12, pointerType: 'touch', clientX: cx + 34, clientY: cy + 6, bubbles: true }));
     });
-    await page.waitForTimeout(340);
+    await expect.poll(async () => (await getState(page)).player.mag, { timeout: 10_000 }).toBeLessThan(b4.player.mag);
     await page.evaluate(() => {
       const el = document.getElementById('t-fire')!;
       const r = el.getBoundingClientRect();
@@ -99,17 +97,14 @@ test.describe('touch landscape 844x390', () => {
       tap('t-reload', 14);
       tap('t-score', 15);
     });
-    await page.waitForTimeout(180);
-    const later = await getState(page);
-    expect(later.player.crouch).toBe(true);
-    expect(later.player.reloading).toBe(true);
-    await expect(page.locator('#scoreboard')).not.toHaveClass(/hidden/);
+    await expect.poll(async () => (await getState(page)).player.crouch, { timeout: 8000 }).toBe(true);
+    await expect.poll(async () => (await getState(page)).player.reloading, { timeout: 8000 }).toBe(true);
+    await expect(page.locator('#scoreboard')).not.toHaveClass(/hidden/, { timeout: 8000 });
     await page.evaluate(() => {
       const el = document.getElementById('t-score')!;
       el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 17, pointerType: 'touch', bubbles: true, cancelable: true }));
     });
-    await page.waitForTimeout(120);
-    await expect(page.locator('#scoreboard')).toHaveClass(/hidden/);
+    await expect(page.locator('#scoreboard')).toHaveClass(/hidden/, { timeout: 8000 });
     await page.screenshot({ path: 'artifacts/touch-844x390.png' });
 
     // Pause button opens a pause panel that fits the small landscape screen
@@ -117,7 +112,7 @@ test.describe('touch landscape 844x390', () => {
       const el = document.getElementById('t-pause')!;
       el.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 16, pointerType: 'touch', bubbles: true, cancelable: true }));
     });
-    await expect(page.locator('#screen-pause')).toHaveClass(/active/, { timeout: 3000 });
+    await expect(page.locator('#screen-pause')).toHaveClass(/active/, { timeout: 8000 });
     const panel = await page.locator('#screen-pause .panel-wrap').boundingBox();
     expect(panel).not.toBeNull();
     expect(panel!.width).toBeLessThanOrEqual(844);

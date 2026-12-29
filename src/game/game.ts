@@ -79,6 +79,7 @@ export class Game implements UiHost {
   private perfText: string | null = null;
   private lastQuality = '';
   private forceTouch: boolean;
+  private frames = 0;
 
   constructor() {
     const params = new URLSearchParams(location.search);
@@ -134,6 +135,7 @@ export class Game implements UiHost {
       stencil: false,
     });
     this.renderer = renderer;
+    renderer.info.autoReset = false;
     renderer.domElement.id = 'gl';
     renderer.domElement.setAttribute('aria-label', 'BLACKLINE game view');
     stage.appendChild(renderer.domElement);
@@ -578,11 +580,13 @@ export class Game implements UiHost {
       this.audio.setListener(cam.position, 0);
     }
 
+    this.renderer.info.reset();
     if (this.useBloom && this.composer) {
       this.composer.render();
     } else {
       this.renderer.render(this.world.scene, cam);
     }
+    this.frames++;
     void this.pendingWinner;
     void this.lastQuality;
     void DEFAULT_KEYBINDS;
@@ -630,6 +634,7 @@ export class Game implements UiHost {
 
   getState(): Record<string, unknown> {
     const m = this.match;
+    const info = this.renderer ? this.renderer.info.render : { calls: 0, triangles: 0 };
     const base: Record<string, unknown> = {
       ready: true,
       state: this.state,
@@ -639,6 +644,9 @@ export class Game implements UiHost {
       pointerLocked: this.input.pointerLocked,
       dragMode: this.input.dragMode,
       fps: this.perfText ? parseFloat(this.perfText) : null,
+      drawCalls: info.calls,
+      triangles: info.triangles,
+      frames: this.frames,
     };
     if (!m) return { ...base, matchPhase: 'none' };
     const p = m.player;
