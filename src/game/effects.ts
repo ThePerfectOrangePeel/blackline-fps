@@ -237,7 +237,7 @@ export class Effects {
     }
     this.sparksBurst(x, y, z, nx, ny, nz, kind === 'metal' ? 7 : 4, kind === 'metal', kind === 'metal' ? 5 : 3.2);
     this.dust.spawn(x + nx * 0.05, y + ny * 0.05, z + nz * 0.05, nx * 0.6 + (Math.random() - 0.5) * 0.5, 0.5, nz * 0.6 + (Math.random() - 0.5) * 0.5, 0.3, 0.32, 0.35, 0.4 + Math.random() * 0.25, -0.1, 2.4);
-    if (kind !== 'flesh') this.decal(x, y, z, nx, ny, nz);
+    this.decal(x, y, z, nx, ny, nz);
   }
 
   decal(x: number, y: number, z: number, nx: number, ny: number, nz: number): void {
