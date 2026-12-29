@@ -1,0 +1,163 @@
+name: Security audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  betterleaks:
+    name: Betterleaks full history + filesystem
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch every branch and tag for the history scan
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*' '+refs/tags/*:refs/tags/*'
+
+      - name: Install Betterleaks v2.0.3 (checksum-verified)
+        env:
+          VERSION: 2.0.3
+          SHA256: 08300905d9c526a19712779ba05084a734ed9fdcc633da72a8ec4a708a6ba2ac
+        run: |
+          set -euo pipefail
+          url="https://github.com/betterleaks/betterleaks/releases/download/v${VERSION}/betterleaks_${VERSION}_linux_x64.tar.gz"
+          curl -fsSL "$url" -o /tmp/betterleaks.tar.gz
+          echo "${SHA256}  /tmp/betterleaks.tar.gz" | sha256sum -c -
+          mkdir -p /tmp/betterleaks-bin
+          tar -xzf /tmp/betterleaks.tar.gz -C /tmp/betterleaks-bin
+          bin="$(find /tmp/betterleaks-bin -maxdepth 2 -type f -name betterleaks | head -n 1)"
+          test -n "$bin"
+          sudo install -m 0755 "$bin" /usr/local/bin/betterleaks
+          betterleaks --version
+
+      - name: Scan git history, refs, stored objects and working tree
+        id: scan
+        run: |
+          set +e
+          betterleaks git . --redact --silent --no-banner \
+            --include=merges,commit-messages,notes,tag-messages,objects,reflogs,unreachable-objects \
+            -o /tmp/betterleaks-git.jsonl
+          git_status=$?
+          betterleaks fs . --redact --silent --no-banner -o /tmp/betterleaks-fs.jsonl
+          fs_status=$?
+          set -e
+          echo "git_status=${git_status}" >> "$GITHUB_OUTPUT"
+          echo "fs_status=${fs_status}" >> "$GITHUB_OUTPUT"
+          git_count="$(grep -c '"finding"' /tmp/betterleaks-git.jsonl || true)"
+          fs_count="$(grep -c '"finding"' /tmp/betterleaks-fs.jsonl || true)"
+          echo "git findings: ${git_count}; fs findings: ${fs_count}; exit codes: ${git_status}/${fs_status}"
+
+      - name: Summarize without exposing values
+        if: always()
+        env:
+          GIT_STATUS: ${{ steps.scan.outputs.git_status }}
+          FS_STATUS: ${{ steps.scan.outputs.fs_status }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          reports = [
+              ("git", "/tmp/betterleaks-git.jsonl"),
+              ("fs", "/tmp/betterleaks-fs.jsonl"),
+          ]
+          findings = []
+          scans = {}
+          for label, path in reports:
+              p = Path(path)
+              if not p.exists():
+                  continue
+              scan = None
+              for raw in p.read_text(encoding="utf-8", errors="replace").splitlines():
+                  if not raw.strip():
+                      continue
+                  try:
+                      item = json.loads(raw)
+                  except json.JSONDecodeError:
+                      continue
+                  if "scan" in item:
+                      scan = item["scan"]
+                  elif "finding" in item:
+                      finding = item["finding"]
+                      loc = finding.get("location") or {}
+                      attrs = finding.get("attributes") or {}
+                      findings.append({
+                          "source": label,
+                          "rule": finding.get("rule_id", "?"),
+                          "path": loc.get("path", "(no path)"),
+                          "line": loc.get("start_line", "?"),
+                          "sha": (attrs.get("git.sha") or "")[:12],
+                          "confidence": finding.get("confidence", ""),
+                          "fingerprint": ((finding.get("match") or {}).get("fingerprint") or "")[:16],
+                      })
+              scans[label] = scan or {"state": "missing"}
+
+          def describe(item):
+              where = f"{item['source']}:{item['path']}:{item['line']}"
+              if item["sha"]:
+                  where += f"@{item['sha']}"
+              return f"{item['rule']} @ {where}"
+
+          for label, scan in scans.items():
+              meta = ((scan.get("source") or {}).get("metadata") or {})
+              bits = [f"state={scan.get('state', '?')}", f"findings={scan.get('num_findings', '?')}",
+                      f"bytes={scan.get('bytes_scanned', '?')}"]
+              for key in ("git.commits_scanned", "git.refs_scanned", "git.partial_clone",
+                          "fs.files_scanned", "fs.skipped_large", "fs.warnings"):
+                  if key in meta:
+                      bits.append(f"{key}={meta[key]}")
+              print(f"[{label}] " + "; ".join(bits))
+
+          for item in findings[:20]:
+              print(f"  {describe(item)} ({item['confidence'] or 'unclassified'}) fp={item['fingerprint']}")
+          if len(findings) > 20:
+              print(f"  ... and {len(findings) - 20} more")
+
+          git_status = os.environ.get("GIT_STATUS", "")
+          fs_status = os.environ.get("FS_STATUS", "")
+          incomplete = "2" in (git_status, fs_status)
+          state_summary = "; ".join(
+              f"{label} {scan.get('state', '?')}/{scan.get('num_findings', '?')} findings"
+              for label, scan in scans.items()
+          )
+          msg = f"{len(findings)} findings; {state_summary}; exit {git_status}/{fs_status}"
+          if findings:
+              msg += "; " + "; ".join(describe(f) for f in findings[:6])
+              if len(findings) > 6:
+                  msg += f"; +{len(findings) - 6} more"
+
+          md = ["## Betterleaks pre-public audit", "", f"- {state_summary}", f"- Report findings: {len(findings)}", ""]
+          if findings:
+              md += ["| source | rule | path:line | commit | fingerprint |", "|---|---|---|---|---|"]
+              md += [f"| {f['source']} | {f['rule']} | `{f['path']}:{f['line']}` | `{f['sha'] or '—'}` | `{f['fingerprint'] or '—'}` |" for f in findings[:50]]
+          else:
+              md.append("No findings. Values are never printed; reports were generated with `--redact`.")
+          summary = os.environ.get("GITHUB_STEP_SUMMARY")
+          if summary:
+              with open(summary, "a", encoding="utf-8") as fh:
+                  fh.write("\n".join(md) + "\n")
+
+          esc = msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+          level = "error" if (findings or incomplete) else "notice"
+          print(f"::{level} file=.github/workflows/security.yml,line=1,title=Betterleaks::{esc}")
+
+          if incomplete:
+              raise SystemExit(2)
+          if findings:
+              raise SystemExit(1)
+          PY
