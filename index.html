@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#080a0c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230b0d0f'/%3E%3Cpath d='M14 46V18h10l16 18V18h10v28H40L24 28v18z' fill='%23f0a63a'/%3E%3C/svg%3E" />
+    <title>BLACKLINE — Rig 07</title>
+    <script type="module" crossorigin src="./assets/index-CfeDdzWf.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-eTroRTZ3.css">
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage" aria-hidden="true"></div>
+
+      <div id="ui">
+        <!-- ======================= TITLE ======================= -->
+        <section id="screen-title" class="screen active" data-screen="title">
+          <div class="title-shade"></div>
+          <div class="title-wrap">
+            <div class="title-head">
+              <div class="eyebrow">OFFSHORE BLACK-SITE // RIG 07 // NORTH SEA // 04:12 LOCAL</div>
+              <h1 class="logo">BLACK<span>LINE</span></h1>
+              <div class="logo-rule"></div>
+              <p class="tagline">Near-future covert-ops warfare. Four against four. No reinforcements.</p>
+            </div>
+            <nav class="title-nav" aria-label="Main menu">
+              <button id="btn-deploy" class="btn btn-primary btn-lg" type="button"><span class="btn-tag">01</span>DEPLOY</button>
+              <button id="btn-loadout" class="btn" type="button"><span class="btn-tag">02</span>LOADOUT</button>
+              <button id="btn-settings" class="btn" type="button"><span class="btn-tag">03</span>SETTINGS</button>
+              <button id="btn-controls" class="btn" type="button"><span class="btn-tag">04</span>CONTROLS</button>
+            </nav>
+            <div class="title-meta">
+              <div class="field">
+                <span class="field-label">BOT DIFFICULTY</span>
+                <div id="diff-segment" class="segment" role="group" aria-label="Bot difficulty">
+                  <button type="button" data-diff="rookie">ROOKIE</button>
+                  <button type="button" data-diff="regular">REGULAR</button>
+                  <button type="button" data-diff="veteran">VETERAN</button>
+                </div>
+              </div>
+              <div class="brief-card">
+                <div class="brief-title">OPERATION BRIEF</div>
+                <div id="title-loadout-summary" class="brief-body">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="title-foot">
+            <span>BLACKLINE // VERTICAL SLICE 1.0</span>
+            <span class="foot-hint">WASD MOVE · MOUSE AIM · LMB FIRE · RMB ADS · X SCORE STREAK</span>
+          </div>
+        </section>
+
+        <!-- ======================= LOADOUT ======================= -->
+        <section id="screen-loadout" class="screen" data-screen="loadout">
+          <div class="panel-wrap wide">
+            <header class="panel-head">
+              <div>
+                <div class="eyebrow">CREATE-A-CLASS</div>
+                <h2>LOADOUT</h2>
+              </div>
+              <div class="budget-box">
+                <div class="budget-row"><span>POINT BUDGET</span><span id="loadout-budget-text">9 / 10</span></div>
+                <div id="loadout-budget-bar" class="budget-bar"></div>
+                <div id="loadout-msg" class="budget-msg"></div>
+              </div>
+            </header>
+            <div class="loadout-grid">
+              <div id="loadout-list" class="loadout-list"></div>
+              <aside class="loadout-side">
+                <div class="side-title">WEAPON ANALYSIS</div>
+                <div id="loadout-stats" class="stat-block"></div>
+                <div class="side-title">PERK EFFECTS</div>
+                <div id="loadout-perks" class="perk-summary"></div>
+              </aside>
+            </div>
+            <footer class="panel-foot">
+              <button id="loadout-back" class="btn" type="button">BACK</button>
+              <button id="loadout-deploy" class="btn btn-primary" type="button">SAVE &amp; DEPLOY</button>
+            </footer>
+          </div>
+        </section>
+
+        <!-- ======================= SETTINGS ======================= -->
+        <section id="screen-settings" class="screen" data-screen="settings">
+          <div class="panel-wrap">
+            <header class="panel-head">
+              <div>
+                <div class="eyebrow">SYSTEM CONFIG</div>
+                <h2>SETTINGS</h2>
+              </div>
+            </header>
+            <div id="settings-list" class="settings-list"></div>
+            <footer class="panel-foot">
+              <button id="settings-reset" class="btn" type="button">RESET DEFAULTS</button>
+              <button id="settings-back" class="btn btn-primary" type="button">DONE</button>
+            </footer>
+          </div>
+        </section>
+
+        <!-- ======================= CONTROLS ======================= -->
+        <section id="screen-controls" class="screen" data-screen="controls">
+          <div class="panel-wrap wide">
+            <header class="panel-head">
+              <div>
+                <div class="eyebrow">FIELD MANUAL</div>
+                <h2>CONTROLS</h2>
+              </div>
+              <div class="hint-inline">CLICK A BINDING, THEN PRESS A KEY</div>
+            </header>
+            <div class="controls-grid">
+              <div id="keybind-list" class="keybind-list"></div>
+              <aside class="controls-side">
+                <div class="side-title">TOUCH (LANDSCAPE)</div>
+                <ul class="touch-guide">
+                  <li><b>LEFT STICK</b> — move (push to the rim to sprint)</li>
+                  <li><b>DRAG RIGHT</b> — look and aim</li>
+                  <li><b>FIRE</b> — hold to shoot; keep dragging on it to aim (auto-fire toggle in settings)</li>
+                  <li><b>ADS</b> toggle · <b>JUMP</b> · <b>CROUCH</b> toggle · <b>RELOAD</b> · <b>SWAP</b></li>
+                  <li><b>FRAG</b> · <b>FLASH</b> · <b>STREAK</b> · <b>SCORE</b> · <b>II</b> pause (top right)</li>
+                </ul>
+                <div class="side-title">FIELD NOTES</div>
+                <ul class="touch-guide">
+                  <li>100 HP. Health regenerates after 5s without damage (3s with STIM PREP).</li>
+                  <li>Scorestreaks: 100 per kill, +25 headshot, 50 assist. UAV at 500, SKYEYE at 900. Progress resets on death.</li>
+                  <li>One active streak at a time — earned streaks wait in the queue.</li>
+                  <li>Frags have a 1.5s fuse. Flashbangs blind harder when you are looking at them.</li>
+                </ul>
+              </aside>
+            </div>
+            <footer class="panel-foot">
+              <button id="controls-reset" class="btn" type="button">RESET BINDINGS</button>
+              <button id="controls-back" class="btn btn-primary" type="button">DONE</button>
+            </footer>
+          </div>
+        </section>
+
+        <!-- ======================= PAUSE ======================= -->
+        <section id="screen-pause" class="screen" data-screen="pause">
+          <div class="panel-wrap narrow">
+            <header class="panel-head">
+              <div>
+                <div class="eyebrow">OPERATION SUSPENDED</div>
+                <h2>PAUSED</h2>
+              </div>
+            </header>
+            <div class="pause-score" id="pause-score">—</div>
+            <div class="pause-nav">
+              <button id="btn-resume" class="btn btn-primary" type="button">RESUME</button>
+              <button id="btn-pause-settings" class="btn" type="button">SETTINGS</button>
+              <button id="btn-pause-controls" class="btn" type="button">CONTROLS</button>
+              <button id="btn-quit" class="btn btn-danger" type="button">ABANDON OPERATION</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================= RESULT ======================= -->
+        <section id="screen-result" class="screen" data-screen="result">
+          <div class="panel-wrap wide">
+            <header class="panel-head result-head">
+              <div>
+                <div class="eyebrow" id="result-eyebrow">OPERATION COMPLETE</div>
+                <h2 id="result-title">VICTORY</h2>
+              </div>
+              <div id="result-score" class="result-score">0 — 0</div>
+            </header>
+            <div id="result-tables" class="result-tables"></div>
+            <footer class="panel-foot">
+              <button id="btn-menu" class="btn" type="button">MAIN MENU</button>
+              <button id="btn-rematch" class="btn btn-primary" type="button">REMATCH</button>
+            </footer>
+          </div>
+        </section>
+
+        <!-- ======================= HUD ======================= -->
+        <div id="hud" class="hud hidden" aria-live="off">
+          <div id="damage-vignette" class="damage-vignette"></div>
+          <div id="flash-overlay" class="flash-overlay"></div>
+
+          <div class="hud-top">
+            <div class="minimap-box">
+              <canvas id="minimap" width="336" height="221"></canvas>
+              <div class="mm-label"><span>RIG 07</span><span id="mm-status">UAV STANDBY</span></div>
+            </div>
+            <div class="score-box">
+              <div class="score-line">
+                <span class="tname friendly">NIGHTJAR</span>
+                <span id="score-0" class="score-num friendly">0</span>
+                <span class="score-colon">:</span>
+                <span id="score-1" class="score-num hostile">0</span>
+                <span class="tname hostile">EMBER</span>
+              </div>
+              <div class="timer-line">
+                <span id="match-timer">8:00</span>
+                <span class="dot">·</span>
+                <span id="kill-limit">FIRST TO 60</span>
+              </div>
+            </div>
+            <div id="killfeed" class="killfeed"></div>
+          </div>
+
+          <div id="banner" class="banner hidden"></div>
+
+          <div class="streak-panel" id="streak-panel">
+            <div class="streak-head">SCORE STREAKS</div>
+            <div class="streak-row">
+              <div class="streak-label"><span>UAV · ARGUS</span><span>500</span></div>
+              <div class="streak-bar"><div id="streak-uav-fill" class="streak-fill"></div></div>
+            </div>
+            <div class="streak-row">
+              <div class="streak-label"><span>SKYEYE</span><span>900</span></div>
+              <div class="streak-bar"><div id="streak-sky-fill" class="streak-fill"></div></div>
+            </div>
+            <div id="streak-active" class="streak-active"></div>
+            <div id="streak-queue" class="streak-queue"></div>
+            <button id="streak-btn" class="btn btn-small" type="button">—</button>
+          </div>
+
+          <div id="crosshair" class="crosshair">
+            <i class="ch-line ch-top"></i><i class="ch-line ch-right"></i><i class="ch-line ch-bottom"></i><i class="ch-line ch-left"></i>
+            <i class="ch-dot"></i>
+          </div>
+          <div id="hitmarker" class="hitmarker"><i></i><i></i><i></i><i></i></div>
+          <div id="damage-dirs" class="damage-dirs"></div>
+          <div id="popups" class="popups"></div>
+
+          <div class="hud-bottom">
+            <div class="vitals">
+              <div class="vitals-row">
+                <span class="vitals-label">VITALS</span>
+                <span id="hp-num" class="hp-num">100</span>
+              </div>
+              <div class="hp-bar"><div id="hp-fill" class="hp-fill"></div></div>
+              <div id="regen-hint" class="regen-hint">REGENERATING</div>
+            </div>
+            <div class="weapon-block">
+              <div class="weapon-top">
+                <span id="weapon-name">VK-7 CARBINE</span>
+                <span id="weapon-cls">ASSAULT RIFLE</span>
+              </div>
+              <div class="ammo-row">
+                <span id="ammo-mag" class="ammo-mag">30</span>
+                <span class="ammo-sep">/</span>
+                <span id="ammo-reserve" class="ammo-reserve">120</span>
+              </div>
+              <div id="reload-hint" class="reload-hint">RELOAD [R]</div>
+              <div class="gear-row">
+                <span id="gear-frag" class="gear">FRAG ×1 <b>G</b></span>
+                <span id="gear-flash" class="gear">FLASH ×1 <b>F</b></span>
+                <span id="gear-side" class="gear">M12 <b>Q</b></span>
+              </div>
+            </div>
+          </div>
+
+          <div id="respawn-overlay" class="center-overlay hidden">
+            <div class="co-title">KILLED IN ACTION</div>
+            <div id="respawn-killer" class="co-sub">—</div>
+            <div class="co-big">REDEPLOYING <span id="respawn-count">3.0</span></div>
+          </div>
+
+          <div id="countdown-overlay" class="center-overlay hidden">
+            <div class="co-title">OPERATION BLACKLINE</div>
+            <div id="countdown-big" class="co-big">3</div>
+            <div class="co-sub">RIG 07 · TEAM DEATHMATCH · FIRST TO 60</div>
+          </div>
+
+          <div id="fps" class="fps hidden"></div>
+        </div>
+
+        <!-- ======================= SCOREBOARD ======================= -->
+        <div id="scoreboard" class="overlay hidden">
+          <div class="sb-wrap">
+            <div class="sb-head">
+              <span>RIG 07 // TEAM DEATHMATCH</span>
+              <span id="sb-timer">8:00</span>
+            </div>
+            <div id="sb-body" class="sb-body"></div>
+          </div>
+        </div>
+
+        <!-- ======================= TOUCH ======================= -->
+        <div id="touch-ui" class="touch-ui hidden">
+          <div id="touch-look" class="touch-look"></div>
+          <div id="touch-stick" class="touch-stick"><div id="touch-stick-ring" class="touch-stick-ring"></div><div id="touch-stick-knob" class="touch-stick-knob"></div></div>
+          <button id="t-fire" class="tbtn t-fire" type="button">FIRE</button>
+          <button id="t-ads" class="tbtn t-ads" type="button">ADS</button>
+          <button id="t-jump" class="tbtn t-jump" type="button">JUMP</button>
+          <button id="t-crouch" class="tbtn t-crouch" type="button">CROUCH</button>
+          <button id="t-reload" class="tbtn t-reload" type="button">RELOAD</button>
+          <button id="t-swap" class="tbtn t-swap" type="button">SWAP</button>
+          <button id="t-frag" class="tbtn t-frag" type="button">FRAG</button>
+          <button id="t-flash" class="tbtn t-flash" type="button">FLASH</button>
+          <button id="t-streak" class="tbtn t-streak" type="button">STREAK</button>
+          <button id="t-score" class="tbtn t-score" type="button">SCORE</button>
+          <button id="t-pause" class="tbtn t-pause" type="button">II</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
