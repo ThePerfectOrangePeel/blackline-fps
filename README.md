@@ -63,6 +63,7 @@ __BLACKLINE.teleport(x, z, layer)        // layer 0 ground / 1 catwalk
 __BLACKLINE.damage('player' | botId, amount, { head, killer })
 __BLACKLINE.score(0 | 1, kills)          // add kills to a team (ends the match at the cap)
 __BLACKLINE.finish()                     // force-finish the current match
+__BLACKLINE.tick(seconds)                // synchronously advance the simulation (testing fast-forward)
 __BLACKLINE.setSeed(seed)
 __BLACKLINE.getState()                   // full snapshot: phase, scores, timer, player, bots, streak, board
 ```

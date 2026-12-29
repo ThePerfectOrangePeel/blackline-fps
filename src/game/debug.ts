@@ -21,6 +21,9 @@ export function installDebug(game: Game): void {
     finish() {
       return game.debugFinish();
     },
+    tick(seconds = 1) {
+      return game.debugTick(seconds);
+    },
     setSeed(seed: number) {
       game.setSeed(seed);
       return game.getSeed();

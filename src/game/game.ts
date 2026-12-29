@@ -168,6 +168,9 @@ export class Game implements UiHost {
     this.touch.onPause = () => {
       if (this.state === 'playing' && !this.ending) this.pause();
     };
+    this.touch.onScoreToggle = (on) => {
+      this.touchScoreOn = on;
+    };
     this.hud.onStreakClick = () => {
       if (this.match && this.state === 'playing' && this.match.match.phase === 'playing') this.match.activateStreak(this.match.player);
     };
@@ -621,6 +624,19 @@ export class Game implements UiHost {
     if (!this.match) return false;
     this.match.debugFinish();
     return true;
+  }
+
+  /** Debug/test helper: synchronously advance the simulation by `seconds` of game time. */
+  debugTick(seconds: number): Record<string, unknown> {
+    if (!this.match) return this.getState();
+    const steps = Math.max(1, Math.min(60 * 240, Math.floor(seconds * 60)));
+    const t0 = performance.now();
+    for (let i = 0; i < steps; i++) {
+      this.update(SIM_DT, t0 + i * 16.6);
+      if (this.state !== 'playing') break;
+    }
+    this.render(1 / 60, t0 + steps * 16.6);
+    return this.getState();
   }
 
   setSeed(seed: number): void {
