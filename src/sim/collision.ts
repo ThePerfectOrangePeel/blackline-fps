@@ -67,40 +67,24 @@ export function moveHorizontal(
     return false;
   };
 
-  if (dx !== 0) {
-    const nx = x + dx;
-    if (blocked(nx, z)) {
-      res.hitX = true;
-      // Try to slide flush against the obstacle in small steps.
-      const stepDir = Math.sign(dx);
-      let cx = x;
-      const steps = Math.ceil(Math.abs(dx) / 0.05);
-      const inc = dx / steps;
-      for (let s = 0; s < steps; s++) {
-        if (blocked(cx + inc, z)) break;
-        cx += inc;
-      }
-      res.x = cx;
-    } else {
-      res.x = nx;
+  const sweep = (start: number, delta: number, check: (pos: number) => boolean): { pos: number; hit: boolean } => {
+    if (delta === 0) return { pos: start, hit: false };
+    const steps = Math.max(1, Math.ceil(Math.abs(delta) / 0.08));
+    const inc = delta / steps;
+    let pos = start;
+    for (let s = 0; s < steps; s++) {
+      if (check(pos + inc)) return { pos, hit: true };
+      pos += inc;
     }
-  }
-  if (dz !== 0) {
-    const nz = z + dz;
-    if (blocked(res.x, nz)) {
-      res.hitZ = true;
-      let cz = z;
-      const steps = Math.ceil(Math.abs(dz) / 0.05);
-      const inc = dz / steps;
-      for (let s = 0; s < steps; s++) {
-        if (blocked(res.x, cz + inc)) break;
-        cz += inc;
-      }
-      res.z = cz;
-    } else {
-      res.z = nz;
-    }
-  }
+    return { pos, hit: false };
+  };
+
+  const xr = sweep(x, dx, (px) => blocked(px, z));
+  res.x = xr.pos;
+  res.hitX = xr.hit;
+  const zr = sweep(z, dz, (pz) => blocked(res.x, pz));
+  res.z = zr.pos;
+  res.hitZ = zr.hit;
   return res;
 }
 

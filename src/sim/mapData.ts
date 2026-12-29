@@ -68,11 +68,11 @@ function buildBoxes(): MapBox[] {
     b.push(box(minX, maxX, minZ, maxZ, minY, maxY, mat));
   };
 
-  // ---- Perimeter ----
-  add(-35.6, -35, -23.6, 23.6, 0, 4.5, 'wall');
-  add(35, 35.6, -23.6, 23.6, 0, 4.5, 'wall');
-  add(-35.6, 35.6, -23.6, -23, 0, 4.5, 'wall');
-  add(-35.6, 35.6, 23, 23.6, 0, 4.5, 'wall');
+  // ---- Perimeter bulwark (1.25m high, cannot be jumped: jump apex 0.885m) ----
+  add(-35.6, -35, -23.6, 23.6, 0, 1.25, 'wall');
+  add(35, 35.6, -23.6, 23.6, 0, 1.25, 'wall');
+  add(-35.6, 35.6, -23.6, -23, 0, 1.25, 'wall');
+  add(-35.6, 35.6, 23, 23.6, 0, 1.25, 'wall');
 
   // ---- Interior: Control Module (x -6..6, z -5..5), doors S, N (3.2m) and W (2m) ----
   add(-6, -1.6, 4.6, 5.0, 0, 3.2, 'concrete');
