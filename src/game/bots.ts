@@ -125,8 +125,11 @@ export function updateBot(actor: Actor, ctx: BotContext, dt: number): void {
 
   // ---------------- Perception (throttled per bot) ----------------
   // Bots only commit to enemies inside their engagement envelope, so lanes and the catwalk
-  // get used instead of every bot duelling across the whole rig from spawn.
-  const engageRange = b.role === 'overwatch' ? 24 : 27;
+  // get used instead of every bot duelling across the whole rig from spawn. The overwatch
+  // role ignores long-range distractions until it has actually climbed to its post.
+  const wpNow = b.waypoints[b.wpIndex];
+  const toPost = b.role === 'overwatch' && wpNow.layer === 1 && curLayer === 0;
+  const engageRange = toPost ? 9 : b.role === 'overwatch' ? 24 : 27;
   if (now >= b.nextPerceiveAt) {
     b.nextPerceiveAt = now + t.perceptionInterval * SIM_DT;
     let best: Actor | null = null;
@@ -186,7 +189,7 @@ export function updateBot(actor: Actor, ctx: BotContext, dt: number): void {
     b.state = 'cover';
   } else if (b.lastSeen && now - b.lastSeen.t < 5.5) {
     b.state = 'chase';
-  } else if (b.heard && now - b.heard.t < 4.5) {
+  } else if (b.heard && now - b.heard.t < 4.5 && !toPost) {
     b.state = 'investigate';
   } else {
     b.state = 'patrol';
